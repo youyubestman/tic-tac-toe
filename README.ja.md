@@ -4,6 +4,7 @@
 
 **ビルド不要・ブラウザだけで遊べる多言語まるばつゲーム —— 定番 3×3・引き分けなしの「3コマ消し」・4×4 四目並べの 3 ルール、しゃべる 3D 🤖 メカロボ & 🦖 ちび恐竜コーチ（Microsoft Neural TTS 対応）、リアルタイム練習ガイド、そしてサーバー不要の WebRTC 直結 + E2EE 暗号化リレー通信対戦を搭載。**
 
+[![今すぐ遊ぶ](https://img.shields.io/badge/今すぐ遊ぶ-tic--tac--toe--rust--five--67.vercel.app-2f7d4d?style=for-the-badge&logo=vercel)](https://tic-tac-toe-rust-five-67.vercel.app/?lang=ja)
 [![Vanilla JS](https://img.shields.io/badge/技術-ビルド不要%20ネイティブJS-f7df1e?style=for-the-badge&logo=javascript&logoColor=222)](js/app.js)
 [![多言語](https://img.shields.io/badge/多言語-6言語自動判定-3b82f6?style=for-the-badge)](js/i18n.js)
 [![通信対戦](https://img.shields.io/badge/通信対戦-WebRTC直結%20%2B%20E2EEリレー-8b5cf6?style=for-the-badge)](js/lan.js)
@@ -79,5 +80,5 @@ vercel deploy --prod
 ---
 
 <div align="center">
-  <sub>楽しい親子のボードゲーム時間に ❤️ — 姉妹プロジェクト：<a href="https://github.com/youyubestman/chess">親子チェス（Family Chess）</a></sub>
+  <sub>楽しい親子のボードゲーム時間に ❤️ — 今すぐ遊ぶ：<a href="https://tic-tac-toe-rust-five-67.vercel.app/?lang=ja">tic-tac-toe-rust-five-67.vercel.app</a> · 姉妹プロジェクト：<a href="https://github.com/youyubestman/chess">親子チェス（Family Chess）</a></sub>
 </div>

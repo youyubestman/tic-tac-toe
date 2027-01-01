@@ -4,6 +4,7 @@
 
 **A zero-build, pure-browser multilingual Tic-Tac-Toe game designed for kids, parents, and families — featuring 3 fun variants (Classic 3×3, 3-Piece Infinity Vanish, and 4×4 Connect-4), a talking 3D 🤖 Mecha Bot & 🦖 Dino Buddy coach with Microsoft Neural TTS, live Teaching Mode radar, and zero-server WebRTC + E2EE relay multiplayer.**
 
+[![Live Demo](https://img.shields.io/badge/Play%20Live-tic--tac--toe--rust--five--67.vercel.app-2f7d4d?style=for-the-badge&logo=vercel)](https://tic-tac-toe-rust-five-67.vercel.app/?lang=en)
 [![Vanilla JS](https://img.shields.io/badge/Stack-Zero--Build%20Vanilla%20JS-f7df1e?style=for-the-badge&logo=javascript&logoColor=222)](js/app.js)
 [![i18n](https://img.shields.io/badge/Languages-6%20Auto--Detected-3b82f6?style=for-the-badge)](js/i18n.js)
 [![Multiplayer](https://img.shields.io/badge/Multiplayer-WebRTC%20P2P%20%2B%20E2EE%20Relay-8b5cf6?style=for-the-badge)](js/lan.js)
@@ -142,5 +143,5 @@ Or import the GitHub repository in [Vercel Dashboard](https://vercel.com/new) wi
 ---
 
 <div align="center">
-  <sub>Built with love for cozy family game nights ❤️ — Sister project to <a href="https://github.com/youyubestman/chess">Family Chess</a></sub>
+  <sub>Built with love for cozy family game nights ❤️ — Play now: <a href="https://tic-tac-toe-rust-five-67.vercel.app/?lang=en">tic-tac-toe-rust-five-67.vercel.app</a> · Sister project to <a href="https://github.com/youyubestman/chess">Family Chess</a></sub>
 </div>
