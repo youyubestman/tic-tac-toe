@@ -1,0 +1,7 @@
+node_modules
+.DS_Store
+docs
+README.md
+README.ja.md
+README.zh-CN.md
+AGENTS.md

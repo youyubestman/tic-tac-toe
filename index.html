@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>亲子井字棋 · 多语言快乐对弈</title>
+  <link rel="stylesheet" href="css/style.css?v=20270101a">
+</head>
+<body data-theme="forest">
+  <!-- 共享矢量渐变定义（X 热情珊瑚红 / O 清澈蔚蓝青） -->
+  <svg id="ttt-svg-defs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <linearGradient id="ttt-x-grad" x1="12%" y1="10%" x2="88%" y2="92%">
+        <stop offset="0%" stop-color="#ff7a59"/>
+        <stop offset="52%" stop-color="#e54836"/>
+        <stop offset="100%" stop-color="#b9271a"/>
+      </linearGradient>
+      <linearGradient id="ttt-o-grad" x1="12%" y1="10%" x2="88%" y2="92%">
+        <stop offset="0%" stop-color="#48c6ef"/>
+        <stop offset="52%" stop-color="#1d84c9"/>
+        <stop offset="100%" stop-color="#105393"/>
+      </linearGradient>
+      <linearGradient id="ttt-win-line-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffe066"/>
+        <stop offset="50%" stop-color="#ff922b"/>
+        <stop offset="100%" stop-color="#ff595e"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="top-bar">
+      <div class="brand">
+        <div id="brand-icon" class="brand-icon" aria-hidden="true"></div>
+        <div class="brand-text">
+          <h1 data-i18n="brandTitle">亲子井字棋</h1>
+          <span class="brand-sub" data-i18n="brandSub">多语言棋盘 · 三种趣味玩法</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <label class="lang-select-wrap" data-i18n-title="langAria" title="选择界面语言">
+          <span class="lang-globe" aria-hidden="true">🌐</span>
+          <select id="lang-switcher" class="lang-select" data-i18n-aria="langAria" aria-label="选择界面语言">
+            <option value="zh">简体中文</option>
+            <option value="ja">日本語</option>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="es">Español</option>
+          </select>
+        </label>
+
+        <div class="theme-switcher" role="group" data-i18n-aria="themeGroupAria" aria-label="选择棋盘风格">
+          <button type="button" class="theme-chip" data-theme-choice="wood" data-i18n-title="themeWoodTitle" title="经典原木风格">
+            <span class="swatch swatch-wood"></span><span data-i18n="themeWood">原木</span>
+          </button>
+          <button type="button" class="theme-chip active" data-theme-choice="forest" data-i18n-title="themeForestTitle" title="森林绿意风格">
+            <span class="swatch swatch-forest"></span><span data-i18n="themeForest">森林</span>
+          </button>
+          <button type="button" class="theme-chip" data-theme-choice="ocean" data-i18n-title="themeOceanTitle" title="星空蔚蓝风格">
+            <span class="swatch swatch-ocean"></span><span data-i18n="themeOcean">蔚蓝</span>
+          </button>
+        </div>
+
+        <button type="button" id="btn-sound" class="pill-btn" data-i18n-title="soundTitle" title="开关落子音效">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+          <span id="sound-label" data-i18n="soundOn">音效开</span>
+        </button>
+
+        <button type="button" id="btn-guide" class="pill-btn pill-accent">
+          <span aria-hidden="true">📖</span>
+          <span data-i18n="guideBtn">玩法课堂</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主内容区：左侧快捷操作与战绩棋谱 · 中间大棋盘 · 右侧玩法设置与 3D 机器人/恐龙助教 -->
+    <main class="main-layout">
+      <!-- 左侧栏 -->
+      <aside class="side-panel left-panel">
+        <!-- 快捷操作按钮 -->
+        <div class="panel-card actions-card">
+          <div class="actions-grid">
+            <button type="button" id="btn-undo" class="action-btn">
+              <span class="btn-ico" aria-hidden="true">↩</span><span data-i18n="btnUndo">悔棋</span>
+            </button>
+            <button type="button" id="btn-hint" class="action-btn action-hint">
+              <span class="btn-ico" aria-hidden="true">💡</span><span data-i18n="btnHint">落子提示</span>
+            </button>
+            <button type="button" id="btn-swap" class="action-btn">
+              <span class="btn-ico" aria-hidden="true">⇄</span><span data-i18n="btnSwap">交换先后</span>
+            </button>
+            <button type="button" id="btn-restart" class="action-btn action-primary">
+              <span class="btn-ico" aria-hidden="true">↻</span><span data-i18n="btnRestart">重新开始</span>
+            </button>
+          </div>
+          <div class="secondary-actions">
+            <button type="button" id="btn-draw" class="link-btn" data-i18n="btnDraw">🤝 协议和棋</button>
+            <button type="button" id="btn-resign" class="link-btn link-danger" data-i18n="btnResign">🏳 认输</button>
+          </div>
+        </div>
+
+        <!-- 实时比分 + 对局记录 -->
+        <div class="panel-card history-card">
+          <div class="scoreboard-bar">
+            <div class="score-pill score-x">
+              <span class="score-label" data-i18n="scoreLabelX">X 胜</span>
+              <strong id="score-x">0</strong>
+            </div>
+            <div class="score-pill score-draw">
+              <span class="score-label" data-i18n="scoreLabelDraw">平局</span>
+              <strong id="score-draw">0</strong>
+            </div>
+            <div class="score-pill score-o">
+              <span class="score-label" data-i18n="scoreLabelO">O 胜</span>
+              <strong id="score-o">0</strong>
+            </div>
+            <button type="button" id="btn-score-reset" class="score-reset-btn" data-i18n-title="scoreResetTitle" data-i18n-aria="scoreResetTitle" title="清空本场比分" aria-label="清空本场比分">🧹</button>
+          </div>
+
+          <div class="history-header">
+            <h2 data-i18n="historyTitle">对局记录</h2>
+            <span id="move-count-badge" class="muted-badge">共 0 步</span>
+          </div>
+          <div id="move-history" class="move-history">
+            <div class="history-empty" data-i18n="historyEmpty">还没有落子，开始第一局吧！</div>
+          </div>
+        </div>
+
+        <!-- 实时状态提示卡片 -->
+        <div id="status-card" class="panel-card status-card">
+          <div class="status-header">
+            <span id="status-dot" class="status-dot"></span>
+            <strong id="status-title">轮到 X 方落子</strong>
+            <span id="round-counter" class="round-tag">第 1 回合</span>
+          </div>
+          <p id="status-tip" class="status-tip">X 方先行，点击任意空格，率先横、竖、斜连成 3 子即胜！</p>
+        </div>
+      </aside>
+
+      <!-- 中间：井字棋大棋盘与双方信息条 -->
+      <section class="board-stage" data-i18n-aria="boardStageAria" aria-label="井字棋棋盘区">
+        <!-- 上方棋手信息条 -->
+        <div id="player-bar-top" class="player-bar" data-slot="top">
+          <div class="player-left">
+            <div class="player-avatar" id="avatar-top"></div>
+            <div class="player-meta">
+              <div class="player-name-row">
+                <input type="text" id="name-top" class="player-name-input" maxlength="14" data-i18n-aria="topPlayerAria" aria-label="上方棋手名称" />
+                <span class="side-badge" id="side-badge-top">O 方</span>
+                <span class="turn-pill" id="turn-pill-top">轮到落子</span>
+              </div>
+              <div class="marks-status-row" id="marks-top"></div>
+            </div>
+          </div>
+          <div class="player-right">
+            <div class="clock-box hidden" id="clock-top">03:00</div>
+          </div>
+        </div>
+
+        <!-- 棋盘外框 -->
+        <div class="board-frame">
+          <div id="board-grid" class="board-grid grid-3" role="grid" data-i18n-aria="boardGridAria" aria-label="井字棋棋盘"></div>
+          <svg id="win-line-svg" class="win-line-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+
+        <!-- 下方棋手信息条 -->
+        <div id="player-bar-bottom" class="player-bar" data-slot="bottom">
+          <div class="player-left">
+            <div class="player-avatar" id="avatar-bottom"></div>
+            <div class="player-meta">
+              <div class="player-name-row">
+                <input type="text" id="name-bottom" class="player-name-input" maxlength="14" data-i18n-aria="bottomPlayerAria" aria-label="下方棋手名称" />
+                <span class="side-badge" id="side-badge-bottom">X 方</span>
+                <span class="turn-pill" id="turn-pill-bottom">轮到落子</span>
+              </div>
+              <div class="marks-status-row" id="marks-bottom"></div>
+            </div>
+          </div>
+          <div class="player-right">
+            <div class="clock-box hidden" id="clock-bottom">03:00</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧：玩法与对战设置 + 3D 机器人/恐龙助教 -->
+      <aside class="side-panel right-panel">
+        <div class="panel-card settings-card">
+          <!-- 玩法规则切换 -->
+          <div class="setting-group">
+            <span class="setting-label" data-i18n="variantLabel">玩法规则</span>
+            <div class="segmented" id="variant-switcher">
+              <button type="button" class="seg-btn active" data-variant="classic" data-i18n="variantClassic">经典 3×3</button>
+              <button type="button" class="seg-btn" data-variant="infinity" data-i18n="variantInfinity">三子消消乐</button>
+              <button type="button" class="seg-btn" data-variant="grid4" data-i18n="variantGrid4">4×4 四连</button>
+            </div>
+          </div>
+
+          <!-- 对战模式切换 -->
+          <div class="setting-group setting-group-modes">
+            <span class="setting-label" data-i18n="modeLabel">对战模式</span>
+            <div class="segmented segmented-2x2" id="mode-switcher">
+              <button type="button" class="seg-btn active" data-mode="pvp" data-i18n="modePvp">双人同屏</button>
+              <button type="button" class="seg-btn" data-mode="ai" data-i18n="modeAi">人机练习</button>
+              <button type="button" class="seg-btn" data-mode="teach" data-i18n="modeTeach">教学对战</button>
+              <button type="button" class="seg-btn" data-mode="lan" data-i18n="modeLan">联机对战</button>
+            </div>
+          </div>
+
+          <!-- 教学对战图例与实时安全雷达状态 -->
+          <div id="teach-options" class="teach-options hidden">
+            <div class="teach-legend">
+              <span class="teach-chip teach-chip-good"><span class="teach-dot-good" aria-hidden="true">★</span><span data-i18n="teachLegendGood">必胜 / 推荐好格</span></span>
+              <span class="teach-chip teach-chip-danger"><span aria-hidden="true">⚠️</span><span data-i18n="teachLegendDanger">危险漏防格</span></span>
+            </div>
+            <p id="teach-status-line" class="teach-status-line" data-i18n="teachTipIdle">绿色 ★ 是推荐或必胜好格，红色 ⚠️ 会让对手一步获胜哦！</p>
+          </div>
+
+          <!-- 人机专属设置 -->
+          <div id="ai-options" class="ai-options hidden">
+            <div class="setting-group">
+              <span class="setting-label" data-i18n="aiLevelLabel">电脑难度</span>
+              <div class="segmented" id="difficulty-switcher">
+                <button type="button" class="seg-btn" data-level="easy" data-i18n="levelEasy">入门</button>
+                <button type="button" class="seg-btn active" data-level="medium" data-i18n="levelMedium">进阶</button>
+                <button type="button" class="seg-btn" data-level="hard" data-i18n="levelHard">大师</button>
+              </div>
+            </div>
+            <div class="setting-group">
+              <span class="setting-label" data-i18n="humanMarkLabel">我方执棋</span>
+              <div class="segmented" id="human-mark-switcher">
+                <button type="button" class="seg-btn active" data-mark="X" data-i18n="playX">执 X 先走</button>
+                <button type="button" class="seg-btn" data-mark="O" data-i18n="playO">执 O 后走</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 局域网联机状态 -->
+          <div id="lan-options" class="lan-options hidden">
+            <div class="lan-status-row">
+              <span id="lan-dot" class="lan-dot off"></span>
+              <span id="lan-status-text">尚未联机</span>
+            </div>
+            <div class="lan-btn-row">
+              <button type="button" id="btn-lan-connect" class="action-btn action-primary">建立联机</button>
+              <button type="button" id="btn-lan-retry" class="action-btn action-primary hidden" data-i18n="lanBtnRetryNow">立即重试</button>
+              <button type="button" id="btn-lan-swap" class="action-btn action-hint hidden" data-i18n="lanBtnSwap">⇄ 换边重开</button>
+              <button type="button" id="btn-lan-disconnect" class="action-btn hidden">断开联机</button>
+            </div>
+            <div id="lan-pending" class="lan-pending hidden">
+              <span id="lan-pending-text"></span>
+              <button type="button" id="btn-lan-cancel-req" class="link-btn" data-i18n="lanWithdrawBtn">撤回</button>
+            </div>
+            <div id="lan-net-panel" class="lan-net-panel hidden" data-i18n-aria="netPanelAria" aria-label="双方网络连接详情">
+              <div class="lan-net-head">
+                <span class="lan-net-title">
+                  <span aria-hidden="true">🌐</span>
+                  <span id="lan-net-route">点对点直连</span>
+                </span>
+                <span id="lan-net-rtt" class="lan-net-rtt">测速中…</span>
+              </div>
+              <div class="lan-net-rows">
+                <div class="lan-net-row">
+                  <span id="lan-net-local-label" class="lan-net-label" data-i18n="netLocalLabel">我方</span>
+                  <code id="lan-net-local" class="lan-net-endpoint">获取中…</code>
+                </div>
+                <div class="lan-net-row">
+                  <span id="lan-net-remote-label" class="lan-net-label" data-i18n="netRemoteLabel">对方</span>
+                  <code id="lan-net-remote" class="lan-net-endpoint">获取中…</code>
+                </div>
+              </div>
+              <div id="lan-net-note" class="lan-net-note hidden" data-i18n="netMdnsNote">注：浏览器隐私保护已将内网 IP 隐藏为 .local 别名</div>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <span class="setting-label" data-i18n="timerLabel">计时方式</span>
+            <div class="segmented segmented-4" id="timer-switcher">
+              <button type="button" class="seg-btn active" data-minutes="0" data-i18n="timerNone">不限时</button>
+              <button type="button" class="seg-btn" data-minutes="1">1分</button>
+              <button type="button" class="seg-btn" data-minutes="3">3分</button>
+              <button type="button" class="seg-btn" data-minutes="5">5分</button>
+            </div>
+          </div>
+
+          <div class="toggles-row">
+            <label class="toggle-item">
+              <input type="checkbox" id="toggle-coords" checked>
+              <span class="toggle-switch"></span>
+              <span class="toggle-text" data-i18n="toggleCoords">格位坐标与顺序</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3D 虚拟助教卡片（🤖 机甲机器人 / 🦖 萌萌小恐龙 + 微软神经网络配音） -->
+        <div id="coach-card" class="panel-card coach-card">
+          <div class="coach-header">
+            <div class="coach-identity">
+              <strong data-i18n="coachName">助教</strong>
+              <span id="coach-mood-pill" class="coach-mood-pill hidden"></span>
+            </div>
+            <div class="coach-controls">
+              <button type="button" id="btn-coach-voice" class="coach-voice-btn" data-i18n-title="coachVoiceTitle" title="开关助教语音配音">
+                <span id="coach-voice-icon" aria-hidden="true">🔊</span>
+                <span id="coach-voice-label" data-i18n="coachVoiceOn">配音开</span>
+              </button>
+              <label class="toggle-item coach-toggle-wrap" data-i18n-title="coachToggleAria" title="开关助教">
+                <input type="checkbox" id="toggle-coach" checked data-i18n-aria="coachToggleAria" aria-label="开关助教">
+                <span class="toggle-switch"></span>
+              </label>
+            </div>
+          </div>
+          <div class="coach-stage-wrap">
+            <div id="coach-3d-stage" class="coach-3d-stage" role="button" tabindex="0" data-i18n-title="coachStageTitle" title="点我和助教互动或再听一遍"></div>
+            <div id="coach-persona-switcher" class="coach-persona-switcher" role="group">
+              <button type="button" class="persona-btn active" data-persona="robot" data-i18n-title="coachPersonaRobot" data-i18n-aria="coachPersonaRobot" title="机甲机器人" aria-label="机甲机器人">🤖</button>
+              <button type="button" class="persona-btn" data-persona="dino" data-i18n-title="coachPersonaDino" data-i18n-aria="coachPersonaDino" title="萌萌小恐龙" aria-label="萌萌小恐龙">🦖</button>
+            </div>
+          </div>
+          <div id="coach-body" class="coach-body">
+            <div class="coach-speech-bubble">
+              <p id="coach-comment" class="coach-comment" data-i18n="coachIdle">哈喽小棋手！我是你的 3D 小助教，快点空格落子，我会用声音和表情给你打气哦！</p>
+              <button type="button" id="btn-coach-replay" class="coach-replay-btn" data-i18n-title="coachReplayTitle" data-i18n-aria="coachReplayTitle" title="再听一遍配音" aria-label="再听一遍配音">▶</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 对局结束弹窗 -->
+  <div id="gameover-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+    <div class="modal-box gameover-box">
+      <div id="gameover-emoji" class="gameover-emoji" aria-hidden="true">🏆</div>
+      <h3 id="gameover-title">X 方获胜！</h3>
+      <p id="gameover-reason" class="modal-sub">X 方成功连成一线获胜！</p>
+      <div id="gameover-stats" class="gameover-stats"></div>
+      <div class="modal-footer-btns">
+        <button type="button" id="btn-gameover-review" class="action-btn" data-i18n="btnReviewBoard">查看棋盘</button>
+        <button type="button" id="btn-gameover-swap" class="action-btn hidden" data-i18n="btnSwapAgain">换边再来</button>
+        <button type="button" id="btn-gameover-again" class="action-btn action-primary" data-i18n="btnPlayAgain">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-box confirm-box">
+      <h3 id="confirm-title" data-i18n="confirmDefaultTitle">确认操作</h3>
+      <p id="confirm-message" class="modal-sub"></p>
+      <div class="modal-footer-btns">
+        <button type="button" id="btn-confirm-cancel" class="action-btn" data-i18n="btnCancel">取消</button>
+        <button type="button" id="btn-confirm-ok" class="action-btn action-primary" data-i18n="btnConfirm">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 玩法小课堂弹窗 -->
+  <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-box guide-box">
+      <div class="guide-header">
+        <div>
+          <h3 id="guide-title" data-i18n="guideTitle">井字棋玩法小课堂</h3>
+          <p class="modal-sub" data-i18n="guideSub">X 方先行，双方轮流在空格落子，先连成一条直线就赢啦！</p>
+        </div>
+        <button type="button" id="btn-guide-close" class="close-x" data-i18n-aria="guideCloseAria" aria-label="关闭玩法课堂">✕</button>
+      </div>
+
+      <div class="guide-scroll">
+        <h4 class="guide-section-title" data-i18n="guideSectionVariants">三种超好玩模式</h4>
+        <div class="special-rules-grid guide-variants-grid">
+          <div class="rule-card">
+            <strong data-i18n="ruleClassicTitle">⭕ 经典 3×3</strong>
+            <p data-i18n="ruleClassicDesc"></p>
+          </div>
+          <div class="rule-card">
+            <strong data-i18n="ruleInfinityTitle">✨ 三子消消乐（永不和棋）</strong>
+            <p data-i18n="ruleInfinityDesc"></p>
+          </div>
+          <div class="rule-card">
+            <strong data-i18n="ruleGrid4Title">🚀 4×4 四子连珠</strong>
+            <p data-i18n="ruleGrid4Desc"></p>
+          </div>
+        </div>
+
+        <h4 class="guide-section-title" data-i18n="guideSectionTips">小棋神必胜秘籍</h4>
+        <div class="special-rules-grid">
+          <div class="rule-card">
+            <strong data-i18n="tip1Title"></strong>
+            <p data-i18n="tip1Desc"></p>
+          </div>
+          <div class="rule-card">
+            <strong data-i18n="tip2Title"></strong>
+            <p data-i18n="tip2Desc"></p>
+          </div>
+          <div class="rule-card">
+            <strong data-i18n="tip3Title"></strong>
+            <p data-i18n="tip3Desc"></p>
+          </div>
+          <div class="rule-card">
+            <strong data-i18n="tip4Title"></strong>
+            <p data-i18n="tip4Desc"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-btns">
+        <button type="button" id="btn-guide-ok" class="action-btn action-primary" data-i18n="guideOkBtn">明白了，回去下棋！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 联机弹窗（6 位数字房间号 + 离线连接码兜底） -->
+  <div id="lan-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lan-title">
+    <div class="modal-box lan-box">
+      <div class="guide-header">
+        <div>
+          <h3 id="lan-title" data-i18n="lanModalTitle">联机对战</h3>
+          <p id="lan-subtitle" class="modal-sub" data-i18n="lanSubtitleRoom">零部署 · 一方建房生成 6 位数字，另一方输入即可直连开玩</p>
+        </div>
+        <button type="button" id="btn-lan-close" class="close-x" data-i18n-aria="lanCloseAria" aria-label="关闭联机窗口">✕</button>
+      </div>
+
+      <div class="lan-scroll">
+        <div id="lan-view-choose" class="lan-view">
+          <div class="setting-group">
+            <span class="setting-label" data-i18n="lanMyNameLabel">我的昵称</span>
+            <input type="text" id="lan-name-input" class="text-input" maxlength="14" data-i18n-placeholder="lanNamePlaceholder" placeholder="例如：爸爸 / 弟弟">
+          </div>
+          <div class="setting-group" id="lan-mark-group">
+            <span class="setting-label" data-i18n="lanHostMarkLabel">当房主时我执</span>
+            <div class="segmented" id="lan-mark-switcher">
+              <button type="button" class="seg-btn active" data-mark="X" data-i18n="lanXFirst">X 棋（先走）</button>
+              <button type="button" class="seg-btn" data-mark="O" data-i18n="lanOSecond">O 棋（后走）</button>
+            </div>
+          </div>
+          <label class="toggle-item hidden" id="lan-resume-wrap">
+            <input type="checkbox" id="lan-resume" checked>
+            <span class="toggle-switch"></span>
+            <span class="toggle-text" id="lan-resume-text" data-i18n="lanResumeDefault">继续上一盘未下完的棋</span>
+          </label>
+          <p id="lan-settings-note" class="lan-hint"></p>
+
+          <div id="lan-quick-panel" class="lan-quick-panel">
+            <button type="button" id="btn-lan-room-create" class="lan-create-hero">
+              <span class="lan-choice-ico" aria-hidden="true">🏠</span>
+              <span class="lan-hero-text">
+                <strong data-i18n="lanCreateHeroTitle">创建房间</strong>
+                <span data-i18n="lanCreateHeroSub">自动生成 6 位数字房间号，报给对方即可加入</span>
+              </span>
+            </button>
+
+            <div class="lan-join-card">
+              <div class="lan-join-label" data-i18n="lanJoinCardLabel">🚪 已有房间号？输入 6 位数字加入</div>
+              <div class="lan-room-input-row">
+                <input
+                  type="text"
+                  id="lan-room-code-in"
+                  class="room-code-input"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="7"
+                  placeholder="000 000"
+                  data-i18n-aria="lanJoinInputAria"
+                  aria-label="输入6位数字房间号"
+                >
+                <button type="button" id="btn-lan-room-join" class="action-btn action-primary" data-i18n="lanJoinBtn">加入房间</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="lan-manual-panel" class="lan-manual-panel hidden">
+            <div class="lan-intro" data-i18n-html="lanManualIntro"></div>
+            <div class="lan-choice-grid">
+              <button type="button" id="btn-lan-create" class="lan-choice">
+                <span class="lan-choice-ico" aria-hidden="true">🏠</span>
+                <strong data-i18n="lanCreateHeroTitle">创建房间</strong>
+                <span class="lan-choice-sub" data-i18n="lanManualCreateSub">生成离线邀请码</span>
+              </button>
+              <button type="button" id="btn-lan-join" class="lan-choice">
+                <span class="lan-choice-ico" aria-hidden="true">🚪</span>
+                <strong data-i18n="lanJoinBtn">加入房间</strong>
+                <span class="lan-choice-sub" data-i18n="lanManualJoinSub">粘贴对方邀请码</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lan-mode-toggle-bar">
+            <button type="button" id="btn-lan-toggle-method" class="link-btn" data-i18n="lanSwitchToManual">家里断网了？切换到「离线连接码」模式</button>
+          </div>
+        </div>
+
+        <div id="lan-view-room-host" class="lan-view hidden">
+          <div class="room-code-display-card">
+            <div class="room-code-caption" data-i18n="lanRoomCaptionHost">把这 6 位数字房间号告诉对方</div>
+            <div id="lan-room-code-out" class="room-code-big">--- ---</div>
+            <div class="lan-code-actions">
+              <button type="button" id="btn-copy-room-code" class="action-btn action-primary" data-i18n="lanCopyRoomCode">📋 复制房间号</button>
+              <button type="button" id="btn-share-room-code" class="action-btn hidden" data-i18n="lanShareBtn">📤 分享</button>
+            </div>
+            <p id="lan-room-host-status" class="lan-status-msg" data-i18n="lanRoomPreparing">正在准备房间…</p>
+          </div>
+        </div>
+
+        <div id="lan-view-room-guest" class="lan-view hidden">
+          <div class="room-code-display-card">
+            <div class="room-code-caption" data-i18n="lanRoomCaptionGuest">正在加入房间</div>
+            <div id="lan-room-joining-code" class="room-code-big">--- ---</div>
+            <p id="lan-room-guest-status" class="lan-status-msg" data-i18n="lanRoomJoiningInit">正在连接房间…</p>
+          </div>
+        </div>
+
+        <div id="lan-view-host" class="lan-view hidden">
+          <div class="lan-step">
+            <div class="lan-step-title"><span class="step-num">1</span><span data-i18n="lanStep1Host">把「邀请码」发给对方</span></div>
+            <textarea id="lan-invite-out" class="lan-code" readonly data-i18n-placeholder="lanInviteOutPlaceholder"></textarea>
+            <div class="lan-code-actions">
+              <button type="button" id="btn-copy-invite" class="action-btn action-primary" data-i18n="lanCopyInvite">📋 复制邀请码</button>
+              <button type="button" id="btn-share-invite" class="action-btn hidden" data-i18n="lanShareBtn">📤 分享</button>
+            </div>
+          </div>
+          <div class="lan-step">
+            <div class="lan-step-title"><span class="step-num">2</span><span data-i18n="lanStep2Host">粘贴对方发回的「应答码」</span></div>
+            <textarea id="lan-answer-in" class="lan-code" data-i18n-placeholder="lanAnswerInPlaceholder"></textarea>
+            <div class="lan-code-actions">
+              <button type="button" id="btn-paste-answer" class="action-btn" data-i18n="lanPasteBtn">📥 粘贴</button>
+              <button type="button" id="btn-lan-host-connect" class="action-btn action-primary" data-i18n="lanHostConnectBtn">🔗 开始连接</button>
+            </div>
+            <p id="lan-host-status" class="lan-status-msg"></p>
+          </div>
+        </div>
+
+        <div id="lan-view-guest" class="lan-view hidden">
+          <div class="lan-step">
+            <div class="lan-step-title"><span class="step-num">1</span><span data-i18n="lanStep1Guest">粘贴房主发来的「邀请码」</span></div>
+            <textarea id="lan-invite-in" class="lan-code" data-i18n-placeholder="lanInviteInPlaceholder"></textarea>
+            <div class="lan-code-actions">
+              <button type="button" id="btn-paste-invite" class="action-btn" data-i18n="lanPasteBtn">📥 粘贴</button>
+              <button type="button" id="btn-lan-gen-answer" class="action-btn action-primary" data-i18n="lanGenAnswerBtn">✨ 生成应答码</button>
+            </div>
+          </div>
+          <div id="lan-guest-step2" class="lan-step hidden">
+            <div class="lan-step-title"><span class="step-num">2</span><span data-i18n="lanStep2Guest">把「应答码」发回给房主</span></div>
+            <textarea id="lan-answer-out" class="lan-code" readonly></textarea>
+            <div class="lan-code-actions">
+              <button type="button" id="btn-copy-answer" class="action-btn action-primary" data-i18n="lanCopyAnswer">📋 复制应答码</button>
+              <button type="button" id="btn-share-answer" class="action-btn hidden" data-i18n="lanShareBtn">📤 分享</button>
+            </div>
+          </div>
+          <p id="lan-guest-status" class="lan-status-msg"></p>
+        </div>
+      </div>
+
+      <p id="lan-error" class="lan-error hidden"></p>
+      <div class="modal-footer-btns lan-footer">
+        <button type="button" id="btn-lan-back" class="action-btn hidden" data-i18n="lanBackBtn">← 返回重选</button>
+        <button type="button" id="btn-lan-done" class="action-btn" data-i18n="lanDoneBtn">关闭窗口</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 对方请求弹窗 -->
+  <div id="request-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="request-title">
+    <div class="modal-box confirm-box request-box">
+      <div class="request-emoji" aria-hidden="true">📨</div>
+      <h3 id="request-title">对方的请求</h3>
+      <p id="request-message" class="modal-sub"></p>
+      <div class="modal-footer-btns">
+        <button type="button" id="btn-request-decline" class="action-btn">不同意</button>
+        <button type="button" id="btn-request-accept" class="action-btn action-primary">同意</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/coach_lines.js?v=20270101a"></script>
+  <script src="js/i18n.js?v=20270101b"></script>
+  <script src="js/marks.js?v=20270101a"></script>
+  <script src="js/sound.js?v=20270101a"></script>
+  <script src="js/engine.js?v=20270101a"></script>
+  <script src="js/ai.js?v=20270101a"></script>
+  <script src="js/coach.js?v=20270101b"></script>
+  <script src="js/coach3d.js?v=20270101a"></script>
+  <script src="js/lan.js?v=20270101a"></script>
+  <script src="js/app.js?v=20270101a"></script>
+</body>
+</html>

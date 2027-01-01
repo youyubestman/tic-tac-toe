@@ -1,0 +1,13 @@
+{
+  "name": "family-tictactoe-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency web Tic-Tac-Toe game for kids & parents with 3 variants (Classic 3x3, Infinity 3-Piece, 4x4), 3D Robot & Dino coach, Teaching Radar, WebRTC/E2EE multiplayer, and Microsoft Neural TTS",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.9.0",
+    "msedge-tts": "^2.1.1"
+  }
+}
