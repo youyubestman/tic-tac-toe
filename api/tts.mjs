@@ -3,34 +3,50 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 
 export const maxDuration = 20;
 
-const VOICE_BY_PERSONA_LANG = {
+// 自然清脆小萌娃（约 5～6 岁）音色与基础音调配置（全部经 msedge-tts 免费接口实测可用）：
+// - robot: 🤖 萌萌男宝宝（清脆元气小男孩声线）
+// - dino : 🦖 软萌女宝宝（甜美柔和偏奶萌小女孩声线）
+const VOICE_CONFIG_BY_PERSONA_LANG = {
   robot: {
-    zh: 'zh-CN-YunxiNeural',
-    ja: 'ja-JP-KeitaNeural',
-    en: 'en-US-GuyNeural',
-    fr: 'fr-FR-HenriNeural',
-    de: 'de-DE-ConradNeural',
-    es: 'es-ES-AlvaroNeural',
+    zh: { voice: 'zh-CN-YunxiaNeural', basePitchHz: 8 },
+    ja: { voice: 'ja-JP-NanamiNeural', basePitchHz: 12 },
+    en: { voice: 'en-US-AnaNeural', basePitchHz: -8 },
+    fr: { voice: 'fr-FR-EloiseNeural', basePitchHz: -6 },
+    de: { voice: 'de-DE-TanjaNeural', basePitchHz: 18 },
+    es: { voice: 'es-ES-XimenaNeural', basePitchHz: 18 },
   },
   dino: {
-    zh: 'zh-CN-XiaoyiNeural',
-    ja: 'ja-JP-NanamiNeural',
-    en: 'en-US-AnaNeural',
-    fr: 'fr-FR-DeniseNeural',
-    de: 'de-DE-KatjaNeural',
-    es: 'es-ES-ElviraNeural',
+    zh: { voice: 'zh-CN-XiaoyiNeural', basePitchHz: 20 },
+    ja: { voice: 'ja-JP-NanamiNeural', basePitchHz: 28 },
+    en: { voice: 'en-US-AnaNeural', basePitchHz: 12 },
+    fr: { voice: 'fr-FR-EloiseNeural', basePitchHz: 12 },
+    de: { voice: 'de-DE-KatjaNeural', basePitchHz: 28 },
+    es: { voice: 'es-ES-ElviraNeural', basePitchHz: 28 },
   },
 };
 
-const PROSODY_BY_TIER = {
-  brilliant: { rate: '+8%', pitch: '+10Hz' },
-  excellent: { rate: '+5%', pitch: '+6Hz' },
-  good: { rate: '+3%', pitch: '+4Hz' },
-  inaccuracy: { rate: '-4%', pitch: '+2Hz' },
-  blunder: { rate: '+9%', pitch: '+12Hz' },
-  idle: { rate: '+3%', pitch: '+4Hz' },
-  poke: { rate: '+8%', pitch: '+10Hz' },
+const PROSODY_DELTA_BY_TIER = {
+  brilliant: { rate: '+6%', pitchHz: 6 },
+  excellent: { rate: '+4%', pitchHz: 4 },
+  good: { rate: '+3%', pitchHz: 2 },
+  inaccuracy: { rate: '-2%', pitchHz: -2 },
+  blunder: { rate: '+6%', pitchHz: 8 },
+  idle: { rate: '+2%', pitchHz: 2 },
+  poke: { rate: '+6%', pitchHz: 6 },
 };
+
+function formatPitchHz(hz) {
+  const rounded = Math.round(hz);
+  return `${rounded >= 0 ? '+' : ''}${rounded}Hz`;
+}
+
+function buildProsody(basePitchHz, tier) {
+  const delta = PROSODY_DELTA_BY_TIER[tier] || PROSODY_DELTA_BY_TIER.good;
+  return {
+    rate: delta.rate,
+    pitch: formatPitchHz((basePitchHz || 0) + delta.pitchHz),
+  };
+}
 
 const MAX_TEXT_LENGTH = 260;
 
@@ -118,8 +134,8 @@ async function handleRequest(request) {
       const body = await request.json().catch(() => ({}));
       text = cleanText(body.text);
       persona = body.persona === 'dino' ? 'dino' : 'robot';
-      lang = VOICE_BY_PERSONA_LANG[persona][body.lang] ? body.lang : 'zh';
-      tier = PROSODY_BY_TIER[body.tier] ? body.tier : 'good';
+      lang = VOICE_CONFIG_BY_PERSONA_LANG[persona][body.lang] ? body.lang : 'zh';
+      tier = PROSODY_DELTA_BY_TIER[body.tier] ? body.tier : 'good';
     } else {
       const url = new URL(request.url);
       text = cleanText(url.searchParams.get('text'));
@@ -127,8 +143,8 @@ async function handleRequest(request) {
       const qLang = url.searchParams.get('lang') || 'zh';
       const qTier = url.searchParams.get('tier') || 'good';
       persona = qPersona === 'dino' ? 'dino' : 'robot';
-      lang = VOICE_BY_PERSONA_LANG[persona][qLang] ? qLang : 'zh';
-      tier = PROSODY_BY_TIER[qTier] ? qTier : 'good';
+      lang = VOICE_CONFIG_BY_PERSONA_LANG[persona][qLang] ? qLang : 'zh';
+      tier = PROSODY_DELTA_BY_TIER[qTier] ? qTier : 'good';
     }
   } catch (err) {
     console.error('[api/tts] Invalid request:', err);
@@ -139,8 +155,9 @@ async function handleRequest(request) {
     return Response.json({ error: 'Missing text parameter' }, { status: 400 });
   }
 
-  const voice = VOICE_BY_PERSONA_LANG[persona][lang];
-  const prosody = PROSODY_BY_TIER[tier];
+  const voiceCfg = VOICE_CONFIG_BY_PERSONA_LANG[persona][lang];
+  const voice = voiceCfg.voice;
+  const prosody = buildProsody(voiceCfg.basePitchHz, tier);
   let provider = 'edge-neural';
 
   try {

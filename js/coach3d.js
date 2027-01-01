@@ -17,25 +17,27 @@
   };
 
   const PREFERRED_VOICES = {
-    zh: ['yunxi', 'tingting', 'ting-ting', 'meijia', 'sinji', 'xiaoxiao', 'google 普通话', 'mandarin', 'chinese'],
-    ja: ['otoya', 'kyoko', 'o-ren', 'haruka', 'google 日本語', 'japanese'],
-    en: ['samantha', 'alex', 'daniel', 'karen', 'aria', 'google us english', 'english'],
-    fr: ['thomas', 'amelie', 'audrey', 'google français', 'french'],
-    de: ['markus', 'anna', 'helena', 'google deutsch', 'german'],
-    es: ['jorge', 'monica', 'paulina', 'google español', 'spanish'],
+    zh: ['yunxia', 'xiaoyi', 'tingting', 'ting-ting', 'meijia', 'sinji', 'xiaoxiao', 'google 普通话', 'mandarin', 'chinese'],
+    ja: ['nanami', 'kyoko', 'haruka', 'o-ren', 'google 日本語', 'japanese'],
+    en: ['ana', 'samantha', 'karen', 'aria', 'google us english', 'english'],
+    fr: ['eloise', 'amelie', 'audrey', 'google français', 'french'],
+    de: ['anna', 'helena', 'katja', 'google deutsch', 'german'],
+    es: ['monica', 'paulina', 'elvira', 'google español', 'spanish'],
   };
 
+  // 离线浏览器 Web Speech 兜底：自然清脆 5～6 岁小萌娃音调区间（🤖 男宝宝基准，🦖 女宝宝略高更软萌）
   const MOOD_VOICE_PROFILE = {
-    brilliant: { pitch: 1.18, rate: 1.06 },
-    excellent: { pitch: 1.14, rate: 1.04 },
-    good: { pitch: 1.08, rate: 1.02 },
-    inaccuracy: { pitch: 1.02, rate: 0.96 },
-    blunder: { pitch: 1.22, rate: 1.1 },
-    idle: { pitch: 1.1, rate: 1.02 },
-    poke: { pitch: 1.2, rate: 1.08 },
+    brilliant: { pitch: 1.34, rate: 1.05 },
+    excellent: { pitch: 1.3, rate: 1.03 },
+    good: { pitch: 1.26, rate: 1.02 },
+    inaccuracy: { pitch: 1.22, rate: 0.96 },
+    blunder: { pitch: 1.38, rate: 1.08 },
+    idle: { pitch: 1.26, rate: 1.01 },
+    poke: { pitch: 1.36, rate: 1.06 },
   };
 
   const MAX_CACHE_ENTRIES = 48;
+  const TTS_VOICE_VERSION = 'baby1';
 
   function sanitizeForSpeech(text) {
     if (!text) return '';
@@ -196,7 +198,7 @@
         return this.inflightFetches.get(key);
       }
 
-      const url = `/api/tts?lang=${encodeURIComponent(lang)}&tier=${encodeURIComponent(tier)}&persona=${encodeURIComponent(persona)}&text=${encodeURIComponent(clean)}`;
+      const url = `/api/tts?v=${TTS_VOICE_VERSION}&lang=${encodeURIComponent(lang)}&tier=${encodeURIComponent(tier)}&persona=${encodeURIComponent(persona)}&text=${encodeURIComponent(clean)}`;
       const controller = typeof AbortController === 'function' ? new AbortController() : null;
       const timeoutId = setTimeout(() => {
         if (controller) controller.abort();
@@ -457,7 +459,7 @@
         const utt = new global.SpeechSynthesisUtterance(item.clean);
         const profile = MOOD_VOICE_PROFILE[item.tier] || MOOD_VOICE_PROFILE.good;
         utt.lang = LANG_BCP47[item.lang] || 'zh-CN';
-        utt.pitch = item.persona === 'dino' ? Math.min(1.4, profile.pitch + 0.08) : profile.pitch;
+        utt.pitch = item.persona === 'dino' ? Math.min(1.54, profile.pitch + 0.14) : profile.pitch;
         utt.rate = profile.rate;
         utt.volume = 0.96;
 

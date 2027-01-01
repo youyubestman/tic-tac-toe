@@ -4,7 +4,6 @@
 
 **一款零构建、纯浏览器运行的多语言亲子井字棋游戏 —— 专为父母与小朋友设计，内置「经典 3×3 / 三子消消乐 / 4×4 四子连珠」三种玩法、会说话的 3D 🤖 机甲机器人与 🦖 萌萌小恐龙助教（支持微软神经网络配音）、实时教学对战安全雷达，以及零服务端 WebRTC 直连 + 端到端加密中继联机。**
 
-[![在线试玩](https://img.shields.io/badge/在线试玩-tic--tac--toe--rust--five--67.vercel.app-2f7d4d?style=for-the-badge&logo=vercel)](https://tic-tac-toe-rust-five-67.vercel.app/?lang=zh)
 [![原生 JS](https://img.shields.io/badge/技术栈-零框架原生%20JS-f7df1e?style=for-the-badge&logo=javascript&logoColor=222)](js/app.js)
 [![多语言](https://img.shields.io/badge/多语言-6国语言自动识别-3b82f6?style=for-the-badge)](js/i18n.js)
 [![联机对战](https://img.shields.io/badge/联机-WebRTC直连%20%2B%20E2EE加密中继-8b5cf6?style=for-the-badge)](js/lan.js)
@@ -31,7 +30,7 @@
 - **四种模式全家畅玩**：双人同屏、人机练习（入门 / 进阶 / 大师 —— 经典 3×3 大师难度经全状态空间验证 **100% 不败**）、**教学对战**（实时标出绿格 `★` 必胜/必防/双杀好格与红格 `⚠️` 危险漏防格）、6 位房间号远程/局域网联机。
 - **双形象 3D 语音小助教（🤖 机甲机器人 / 🦖 萌萌小恐龙）**：
   - 纯 CSS 3D 七层景深建模，支持 **🤖 机甲机器人** 与 **🦖 萌萌小恐龙** 一键切换，具备 60fps 眼神跟随、自然眨眼、7 种搞笑表情动作、Web Audio 实时波形口型同步。
-  - 6 国语言共 630 条活泼鼓励话术，全程站在**我方视角**点评，并通过 `/api/tts` 接入微软神经网络配音（机器人与小恐龙拥有专属不同音色 + 7 天边缘 CDN 缓存），离线时自动平滑降级为浏览器自带语音。
+  - 6 国语言共 630 条活泼鼓励话术，全程站在**我方视角**点评，并通过 `/api/tts` 接入微软神经网络配音（机器人为清脆男宝宝声、小恐龙为软萌女宝宝声 + 7 天边缘 CDN 缓存），离线时自动平滑降级为浏览器自带语音。
 - **零服务端 6 位房号联机 + 自动加密中继**：
   - 报出 6 位数字即可 WebRTC 点对点直连（家庭 Wi-Fi 约 1ms 延迟），也支持完全断网可用的「离线连接码模式（`TTT-O` / `TTT-A`）」。
   - 跨网穿透受限时自动无缝切换 **ECDH P-256 + AES-256-GCM 端到端加密中继**，支持断线自动重连、跨设备接管、常驻 `⇄ 换边重开` 与防骚扰悔棋限制。
@@ -151,5 +150,5 @@ vercel deploy --prod
 ---
 
 <div align="center">
-  <sub>献给家里另一位小小棋手的温馨对弈时光 ❤️ — 立即开局：<a href="https://tic-tac-toe-rust-five-67.vercel.app/?lang=zh">tic-tac-toe-rust-five-67.vercel.app</a> · 姊妹项目：<a href="https://github.com/youyubestman/chess">亲子国际象棋（Family Chess）</a></sub>
+  <sub>献给家里另一位小小棋手的温馨对弈时光 ❤️ — 姊妹项目：<a href="https://github.com/youyubestman/chess">亲子国际象棋（Family Chess）</a></sub>
 </div>

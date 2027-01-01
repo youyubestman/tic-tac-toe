@@ -4,7 +4,6 @@
 
 **A zero-build, pure-browser multilingual Tic-Tac-Toe game designed for kids, parents, and families — featuring 3 fun variants (Classic 3×3, 3-Piece Infinity Vanish, and 4×4 Connect-4), a talking 3D 🤖 Mecha Bot & 🦖 Dino Buddy coach with Microsoft Neural TTS, live Teaching Mode radar, and zero-server WebRTC + E2EE relay multiplayer.**
 
-[![Live Demo](https://img.shields.io/badge/Play%20Live-tic--tac--toe--rust--five--67.vercel.app-2f7d4d?style=for-the-badge&logo=vercel)](https://tic-tac-toe-rust-five-67.vercel.app/?lang=en)
 [![Vanilla JS](https://img.shields.io/badge/Stack-Zero--Build%20Vanilla%20JS-f7df1e?style=for-the-badge&logo=javascript&logoColor=222)](js/app.js)
 [![i18n](https://img.shields.io/badge/Languages-6%20Auto--Detected-3b82f6?style=for-the-badge)](js/i18n.js)
 [![Multiplayer](https://img.shields.io/badge/Multiplayer-WebRTC%20P2P%20%2B%20E2EE%20Relay-8b5cf6?style=for-the-badge)](js/lan.js)
@@ -28,7 +27,7 @@
 - **4 Play Modes for the Whole Family**: Same-Screen 2P, vs Bot (Easy / Medium / Master — 100% unbeatable in Classic 3×3), **Teaching Mode** (friendly bot + live `★` winning/smart spot and `⚠️` danger spot radar), and **Zero-Server Multiplayer** (6-digit room code + offline link codes).
 - **3D Talking Virtual Coach (🤖 Mecha Bot & 🦖 Dino Buddy)**:
   - One-click switch between a glowing cyber **🤖 Mecha Bot** and an adorable **🦖 Dino Buddy** with 60fps cursor/move gaze tracking, blinking, 7 expressive moods, and real-time Web Audio waveform lip-sync.
-  - Speaks strictly from **your perspective** using 630 curated playful lines across 6 languages, powered by **Microsoft Neural TTS** (`/api/tts` with distinct Robot/Dino voices & 7-day Edge CDN cache) with automatic offline fallback to browser `speechSynthesis`.
+  - Speaks strictly from **your perspective** using 630 curated playful lines across 6 languages, powered by **Microsoft Neural TTS** (`/api/tts` with distinct kid voices — playful boy voice for Robot & sweet girl voice for Dino — plus 7-day Edge CDN cache) with automatic offline fallback to browser `speechSynthesis`.
 - **Zero-Server Multiplayer + Automatic E2EE Relay**:
   - Share a **6-digit room code** to connect directly via WebRTC DataChannel (~1 ms on home Wi-Fi), or switch to **Offline Link Codes** (`TTT-O` / `TTT-A`) with zero internet required.
   - Automatically falls back to **ECDH P-256 + AES-256-GCM** encrypted MQTT-over-WSS relay behind strict firewalls, with live network RTT stats, auto-reconnect, cross-device takeover, one-click `⇄ Swap Sides`, and anti-spam undo limits.
@@ -143,5 +142,5 @@ Or import the GitHub repository in [Vercel Dashboard](https://vercel.com/new) wi
 ---
 
 <div align="center">
-  <sub>Built with love for cozy family game nights ❤️ — Play now: <a href="https://tic-tac-toe-rust-five-67.vercel.app/?lang=en">tic-tac-toe-rust-five-67.vercel.app</a> · Sister project to <a href="https://github.com/youyubestman/chess">Family Chess</a></sub>
+  <sub>Built with love for cozy family game nights ❤️ — Sister project to <a href="https://github.com/youyubestman/chess">Family Chess</a></sub>
 </div>
